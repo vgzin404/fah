@@ -1,0 +1,473 @@
+/* 
+=========================================
+          DICIONÁRIO CSS
+=========================================
+:root: Onde guardamos as "variáveis" do nosso CSS (cores, fontes). Assim, se quisermos mudar a cor principal do jogo, mudamos só num lugar.
+margin / padding: Margem é o espaço por fora do elemento. Padding é o espaço (enchimento) por dentro.
+display: flex: Transforma a tag numa caixa flexível, ótima para alinhar as coisas facilmente (no centro, nos cantos, etc).
+position (fixed, absolute, relative): 
+  - absolute: solta o elemento do fluxo normal e permite posicioná-lo com exatidão onde quisermos.
+  - fixed: igual o absolute, mas fica "colado" na tela mesmo se a página rolar.
+  - relative: mantém o elemento onde está, mas permite ser referência para seus filhos que têm "absolute".
+z-index: Define a profundidade (camadas). Um z-index maior faz o elemento ficar por cima dos outros (ex: controle de volume fica acima do fundo).
+@keyframes: É aqui que criamos a "receita" de uma animação (ex: ir do ponto A ao ponto B).
+transition: Deixa uma mudança de estado mais suave, como um botão mudando de cor ao passar o mouse sem ser bruto.
+box-shadow: Adiciona sombra a um elemento, ótimo para criar botões que parecem 3D ou elementos brilhantes.
+transform: Permite mexer no visual da caixa (aumentar/diminuir com scale(), mover com translateY()).
+hover: Um estado especial que acontece apenas quando o mouse está "voando" por cima do elemento.
+=========================================
+*/
+
+/* Puxa as fontes especiais do Google Fonts (Fredoka One e Nunito) */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+
+/* O asterisco (*) seleciona absolutamente TODOS os elementos do site e tira as margens padrões que os navegadores costumam colocar sozinhos */
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+/* Nossas variáveis (cores que escolhemos para combinar com o fundo do mar) */
+:root {
+    --oceano-escuro:  #050e2b;
+    --oceano-semi:    #0a1f5c;
+    --oceano-claro:   #0e3a8c;
+    --azul-bebe:      #00d4ff;
+    --azul-brilho:    #00d4ff88;
+    --branco:         #ffffff;
+    --placar-dourado: #ffe066;
+    --font-title:     'Fredoka One', cursive;
+    --font-body:      'Nunito', sans-serif;
+}
+
+/* Configura o fundo geral da tela para ocupar 100% do espaço, cortar sobras (overflow: hidden) e aplicar nossa cor do oceano */
+html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: var(--font-body);
+    background: var(--oceano-escuro);
+    color: var(--branco);
+}
+
+/* Base das Telas (tanto o Menu quanto a do Jogo usam). 
+   Ela começa invisível (opacity: 0 e display: none). Quem vai mostrar ela na hora certa é o JavaScript! */
+.tela {
+    position: fixed;
+    inset: 0; /* Cola a tela nas 4 bordas (top, right, bottom, left) de uma vez só */
+    display: none;
+    opacity: 0;
+    transition: opacity 0.5s ease; /* Faz a tela aparecer suavemente durante 0.5 segundos */
+}
+
+/* O visual específico da Tela de Menu Inicial */
+#tela-inicial {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    opacity: 1; /* O menu já começa visível quando entramos no site */
+    transition: opacity 0.5s ease;
+    flex-direction: column; /* Coloca os itens um embaixo do outro */
+    align-items: center;    /* Centraliza os itens na horizontal */
+    justify-content: center; /* Centraliza os itens na vertical */
+    /* Cria aquele degradê bonito saindo do meio da tela para simular o oceano profundo */
+    background: radial-gradient(ellipse at 50% 70%, #0e3a8c 0%, #050e2b 70%);
+    overflow: hidden;
+}
+
+/* Camada que guarda as bolhas decorativas de fundo do Menu, para elas não atrapalharem os cliques nos botões (pointer-events: none) */
+.tela-inicial-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Molde para as bolhas de decoração do fundo (parecidas com as do jogo, mas essas não estouram) */
+.deco-bolha {
+    position: absolute;
+    border-radius: 50%; /* Deixa redondinha */
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.15), rgba(0,212,255,0.05));
+    animation: deco-float linear infinite; /* Animação que faz flutuar infinitamente */
+    bottom: -200px; /* Começam escondidas bem lá em baixo */
+}
+
+/* Configura o tamanho, tempo de subida e de atraso de cada uma das 5 bolhas decorativas independentemente */
+.b1 { width: 80px;  height: 80px;  left: 10%; animation-duration: 8s;  animation-delay: 0s;   opacity: 0.6; }
+.b2 { width: 130px; height: 130px; left: 30%; animation-duration: 11s; animation-delay: 2s;   opacity: 0.4; }
+.b3 { width: 60px;  height: 60px;  left: 55%; animation-duration: 7s;  animation-delay: 1s;   opacity: 0.7; }
+.b4 { width: 100px; height: 100px; left: 75%; animation-duration: 9s;  animation-delay: 3.5s; opacity: 0.5; }
+.b5 { width: 50px;  height: 50px;  left: 88%; animation-duration: 6s;  animation-delay: 0.5s; opacity: 0.8; }
+
+/* A "receita" (Keyframe) da animação que faz as bolhas de fundo subirem do 0% ao 100% de forma suave */
+@keyframes deco-float {
+    0%   { transform: translateY(0)        scale(1);   opacity: 0; }
+    10%  { opacity: 0.7; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-110vh)   scale(0.8); opacity: 0; }
+}
+
+/* A caixinha que agrupa o Título, o parágrafo e o botão Jogar no Menu */
+.tela-inicial-content {
+    position: relative;
+    z-index: 1; /* Garante que os textos fiquem NA FRENTE das bolhas decorativas */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px; /* Dá um espacinho entre os itens */
+}
+
+/* Aquele textinho de boas vindas acima do título */
+.paragrafo {
+    font-size: 0.9rem;
+    letter-spacing: 4px; /* Afasta as letrinhas para dar um ar mais sofisticado */
+    text-transform: uppercase;
+    color: var(--azul-bebe);
+    opacity: 0.8;
+}
+
+/* Estilização do Título "Bubble Score" */
+.titulo {
+    font-family: var(--font-title);
+    font-size: clamp(3.5rem, 12vw, 7rem); /* Faz a fonte aumentar ou diminuir dependendo do tamanho da tela (Celular x PC) */
+    line-height: 0.95;
+    color: var(--branco);
+    /* Um conjunto de sombras pesadas e brilhantes para dar aquele tom de letreiro Neon/Submarino */
+    text-shadow:
+        0 0 20px var(--azul-brilho),
+        0 0 60px var(--azul-brilho),
+        0 4px 0px rgba(0,0,0,0.4);
+    animation: pulse-titulo 3s ease-in-out infinite; /* Deixa o letreiro "pulsando" de brilho */
+}
+
+/* A segunda palavra do título (Score) tem a cor azul bebê para dar destaque */
+.titulo span {
+    color: var(--azul-bebe);
+}
+
+/* Animação que aumenta e diminui o brilho do título repetidamente */
+@keyframes pulse-titulo {
+    0%, 100% { text-shadow: 0 0 20px var(--azul-brilho), 0 0 60px var(--azul-brilho), 0 4px 0 rgba(0,0,0,0.4); }
+    50%       { text-shadow: 0 0 40px var(--azul-brilho), 0 0 100px var(--azul-brilho), 0 4px 0 rgba(0,0,0,0.4); }
+}
+
+/* O texto "Olha mas não se molha" */
+.descrição {
+    font-size: 1.10rem;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+}
+
+/* O cobiçado botão de COMEÇAR A JOGAR */
+.btn-jogar {
+    margin-top: 12px;
+    padding: 18px 56px;
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--oceano-escuro);
+    background: var(--azul-bebe);
+    border: none;
+    border-radius: 60px; /* Bordas hiper arredondadas (pílula) */
+    cursor: pointer; /* Troca a setinha do mouse para aquela 'mãozinha' clássica */
+    box-shadow: 0 0 30px var(--azul-brilho), 0 6px 20px rgba(0,0,0,0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    letter-spacing: 1px;
+}
+
+/* O que acontece quando o jogador APENAS PASSA O MOUSE por cima do botão (sem clicar) */
+.btn-jogar:hover {
+    transform: translateY(-4px) scale(1.04); /* Ele sobe um pouquinho e cresce de leve */
+    box-shadow: 0 0 50px var(--azul-brilho), 0 10px 30px rgba(0,0,0,0.5);
+    background: #33dfff; /* Fica um cadinho mais claro */
+}
+
+/* O que acontece no exato momento que ele APERTA o botão */
+.btn-jogar:active {
+    transform: translateY(0) scale(0.97); /* O botão abaixa parecendo que foi amassado pelo clique */
+}
+
+/* A caixinha que segura tanto o ícone de som quanto a barrinha de volume */
+.controle-volume {
+    position: fixed; /* Cola lá em cima e não sai */
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.15); /* Fundo com leve transparência (tipo um vidro) */
+    border: 2px solid rgba(0,0,0,0.4);
+    border-radius: 30px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espaço entre o ícone e a barra */
+    transition: background 0.2s ease;
+    z-index: 100; /* Força ele a ser desenhado no topo de tudo (camada 100) */
+}
+
+/* Se passar o mouse no controle de volume, a caixinha brilha um pouco de azul */
+.controle-volume:hover {
+    background: rgba(0, 212, 255, 0.2);
+}
+
+/* A área exata onde a imagem do megafone/mudo fica */
+.icone-container {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Outra animação de pulsar, dessa vez para o ícone do som ficar brilhando constantemente */
+@keyframes pulse-mute {
+    0%, 100% { filter: invert(1) brightness(3) drop-shadow(0 0 6px #00d4ff); }
+    50%       { filter: invert(1) brightness(8) drop-shadow(0 0 20px #00d4ff); }
+}
+
+/* Aplicando as cores de luzes no ícone e vinculando a animação nele */
+.icone-container img {
+    width: 26px;
+    height: 26px;
+    filter: invert(1) brightness(3) drop-shadow(0 0 6px #00d4ff);
+    animation: pulse-mute 3s ease-in-out infinite;
+}
+
+/* -------------------------------------
+   AQUELA BARRA DE ARRASTAR DO VOLUME
+   ------------------------------------- */
+
+/* "Aparência Base" da barra. Zeramos o padrão feio do navegador para estilizarmos como quisermos */
+#volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 80px;
+    height: 6px; /* Fica uma cordinha fininha */
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Essa pseudo-classe (-webkit-slider-thumb) customiza "a bolinha" arrastável nas versões do Google Chrome, Edge e Safari */
+#volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--azul-bebe);
+    box-shadow: 0 0 10px var(--azul-brilho); /* Uma aura brilhante ao redor dela */
+    cursor: pointer;
+}
+
+/* Essa pseudo-classe faz a exata mesma coisa, mas para funcionar no navegador Mozilla Firefox */
+#volume-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--azul-bebe);
+    box-shadow: 0 0 10px var(--azul-brilho);
+    cursor: pointer;
+    border: none;
+}
+
+/* -------------------------------------
+   FINAL DA TELA INICIAL
+   ------------------------------------- */
+
+/* O Fundo de Tela do Jogo em Si (Parecido com o menu, mas a luz do degradê vem mais de baixo) */
+#tela-de-jogo {
+    flex-direction: column;
+    background: radial-gradient(ellipse at 50% 100%, #0e3a8c 0%, #050e2b 60%);
+}
+
+/* O painel "HUD" lá no topo da tela do jogo (agora com faixa fixa e cor de fundo) */
+.hud {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Centraliza a box de score no meio certinho */
+    padding: 12px 28px;
+    background: var(--oceano-escuro); /* Faixa com cor fixa */
+    border-bottom: 2px solid rgba(0, 212, 255, 0.3); /* Borda estilosa embaixo */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+}
+
+/* Agrupa logo e botão menu no canto esquerdo da faixa, lado a lado */
+.hud-left {
+    position: absolute;
+    left: 28px;
+    display: flex;
+    align-items: center;
+    gap: 30px; /* Distância confortável entre o logo e o botão */
+}
+
+/* Nomezinho do jogo com o mesmo efeito Neon da tela inicial, mas num formato bem menor e charmoso */
+.hud-logo {
+    font-family: var(--font-title);
+    font-size: 1.6rem;
+    line-height: 0.95;
+    color: var(--branco);
+    text-shadow: 0 0 10px var(--azul-brilho), 0 2px 0px rgba(0,0,0,0.4);
+}
+
+/* "Score" pintado de azul bebê, igual tela inicial */
+.hud-logo span {
+    color: var(--azul-bebe);
+}
+
+/* Agrupa o "Bolhas Estouradas" e o número da pontuação */
+.hud-center {
+    display: flex;
+    align-items: center;
+}
+
+/* Uma "box" moderna que envolve o placar, dando um ar premium e organizado pro jogo */
+.score-box {
+    background: rgba(255, 255, 255, 0.05); /* Fundo com transparência sutil de vidro */
+    border: 2px solid rgba(255, 224, 102, 0.4); /* Borda dourada sutil */
+    border-radius: 16px;
+    padding: 6px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3), inset 0 0 10px rgba(255,224,102,0.05);
+}
+
+/* Textinho cinza pequeno de "Bolhas estouradas" */
+.hud-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 2px;
+}
+
+/* O grandão Placar Dourado! Um pouco menor pra caber na box. */
+.hud-score {
+    font-family: var(--font-title);
+    font-size: 2.2rem;
+    color: var(--placar-dourado);
+    text-shadow: 0 0 20px rgba(255,224,102,0.7);
+    transition: transform 0.15s ease;
+    line-height: 1;
+}
+
+/* Esta classe nós colocamos e tiramos rapidamente usando o JavaScript quando o jogador pontua */
+.hud-score.pop-anim {
+    transform: scale(1.35);
+}
+
+/* O botão de "Sair do Jogo", que agora tem um layout hiper estruturado e chamativo (box diferente) */
+.btn-menu {
+    padding: 10px 20px;
+    font-family: var(--font-title); /* Usando a fonte gordinha pra dar identidade */
+    font-size: 1rem;
+    color: var(--oceano-escuro);
+    background: var(--azul-bebe);
+    border: none;
+    border-radius: 12px; /* Borda menos redonda que o botão de jogar, mas ainda moderna */
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: all 0.2s ease;
+}
+
+/* Ao passar o mouse, o botão sobe, cresce um pouco e brilha muito mais! */
+.btn-menu:hover {
+    transform: translateY(-3px) scale(1.05);
+    background: #33dfff;
+    box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+}
+
+/* O "clique", ele afunda como um botão físico real */
+.btn-menu:active {
+    transform: translateY(1px) scale(0.98);
+}
+
+/* A "Arena" que ocupa todo o campo de visão do jogo, é nela que nascem as bolhas! */
+.game-arena {
+    position: absolute;
+    inset: 0;
+    overflow: hidden; /* Se a bolha escapar pros lados ou pra cima, ela sumirá da tela escondida, sem estragar o visual */
+}
+
+/* -------------------------------------
+   AS BOLHAS ESTOURÁVEIS QUE SURGEM VIA JAVASCRIPT
+   ------------------------------------- */
+
+/* O estilo mestre que dá a forma redonda, as luzes e sombras para simular uma bolha de sabão realística */
+.bubble {
+    position: absolute;
+    border-radius: 50%;
+    cursor: pointer;
+    user-select: none; /* Impede do jogador sem querer tentar "selecionar" a bolha como se fosse texto */
+    animation: rise linear forwards; /* Avisa pra chamar a animação rise (Subir), numa velocidade constante, e ficar no estado final ao acabar */
+    
+    /* Um degradê de fundo bem complexo simulando reflexo de água/sabão */
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), rgba(0,212,255,0.25) 60%, rgba(0,40,120,0.1));
+    border: 2px solid rgba(0, 212, 255, 0.5);
+    box-shadow:
+        inset -4px -4px 10px rgba(0,0,0,0.15),
+        0 0 14px rgba(0, 212, 255, 0.25);
+    transition: transform 0.1s ease;
+}
+
+/* Passar o mouse na bolha deixa ela inchada, desafiando a pessoa a clicar */
+.bubble:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 24px rgba(0, 212, 255, 0.5), inset -4px -4px 10px rgba(0,0,0,0.15);
+}
+
+/* Isso aqui desenha a marquinha/brilhozinho branco que toda bolha tem (um reflexinho de luz na diagonal esquerda) */
+.bubble::after {
+    content: '';
+    position: absolute;
+    top: 14%; left: 18%;
+    width: 35%; height: 22%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.45);
+    filter: blur(3px); /* Dá uma leve desfocada para parecer real e não um adesivo colado na bolha */
+    pointer-events: none;
+}
+
+/* A animação responsável por jogar a bolha do fundo até o topo da tela */
+@keyframes rise {
+    0%   { transform: translateY(0)      scale(1);    opacity: 0; }
+    5%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { transform: translateY(-105vh) scale(0.85); opacity: 0; }
+}
+
+/* -------------------------------------
+   AQUELE TEXTINHO "+1" QUE VOA DA BOLHA QUANDO ESTOURA
+   ------------------------------------- */
+
+.pop-text {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    color: var(--placar-dourado);
+    text-shadow: 0 0 10px rgba(255,224,102,0.8);
+    pointer-events: none; /* Faz o clique do jogador ATRAVESSAR esse texto, não atrapalhando de clicar na bolha atrás */
+    animation: pop-up 0.7s ease-out forwards; /* Animação de subidinha dele */
+    z-index: 50; /* Fica acima de tudo, menos do controle de volume */
+}
+
+/* Receita da animação: Começa onde apareceu, sobe 60 pixels encolhendo, e fica 100% transparente no fim */
+@keyframes pop-up {
+    0%   { transform: translateY(0)    scale(1);   opacity: 1; }
+    100% { transform: translateY(-60px) scale(1.3); opacity: 0; }
+}
+
+/* Quando o jogador dá o clique fatídico, substituímos a animação de subir na bolha por essa animação de Estouro Rápido! */
+.bubble-pop {
+    animation: pop-burst 0.25s ease-out forwards !important;
+    pointer-events: none;
+}
+ 
+/* Receita de animação: incha gigante em velocidade muito rápida e fica transparente (simulando a água da bolha voando longe) */
+@keyframes pop-burst {
+    0%   { transform: scale(1);   opacity: 1; }
+    50%  { transform: scale(1.4); opacity: 0.6; }
+    100% { transform: scale(1.8); opacity: 0; }
+}

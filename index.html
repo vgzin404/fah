@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- 
+=========================================
+          DICIONÁRIO HTML
+=========================================
+<!DOCTYPE html>: Avisa ao navegador que estamos usando a versão mais moderna do HTML (HTML5).
+<html>: A tag principal que abraça todo o conteúdo da página. O lang="pt-BR" define o idioma.
+<head>: A "cabeça" da página. Guarda configurações invisíveis (como o título da aba e links para o CSS).
+<meta>: Tags que passam informações extras (como a codificação de caracteres UTF-8 para aceitar acentos).
+<title>: Define o nome que aparece na aba superior do navegador.
+<link>: Usado aqui para conectar este arquivo HTML ao nosso arquivo de estilos (style.css).
+<body>: O "corpo" da página. Aqui vai tudo que é visual (textos, botões, imagens).
+<div>: Uma "caixa" invisível usada para agrupar e organizar outros elementos na tela.
+<button>: Cria um botão clicável.
+<img>: Insere uma imagem. O atributo "src" diz onde a imagem está, e o "alt" é um texto alternativo caso ela não carregue.
+<p>, <h1>, <span>: Tags de texto. O <p> é para parágrafos, <h1> é o título principal, e <span> é um trecho de texto pequeno.
+<header>: O cabeçalho da página (usado aqui para o placar no topo).
+<script>: Tag usada para conectar o nosso arquivo de lógica JavaScript (game.js) ao HTML.
+Atributos comuns:
+- id="...": Funciona como o "RG" do elemento, um nome único para o CSS ou o JavaScript encontrá-lo.
+- class="...": Como se fosse uma "camisa de time". Vários elementos podem ter a mesma classe para receberem o mesmo estilo no CSS.
+=========================================
+-->
+<html lang="pt-BR">
+<head>
+    <!-- Define que aceitamos acentos e caracteres especiais (ç, ã, etc) -->
+    <meta charset="UTF-8">
+    <!-- Garante que o site vai se adaptar bem em telas de celulares -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Nome da aba do navegador -->
+    <title>Bubble Score</title>
+    
+    <!-- Conecta este HTML ao arquivo que cuida da beleza (CSS) -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+   
+    <!-- Nosso controle de volume com o slider e os ícones de som/mudo agora fica fora das telas para aparecer em todas elas! -->
+    <div id="controle-volume" class="controle-volume">
+      <!-- Container do ícone, agora clicável para mutar/desmutar rapidamente -->
+      <div class="icone-container" id="btn-icone-mute" style="cursor: pointer;">
+        <img id="icone-som" src="imagens/som.png" alt="som">
+        <img id="icone-mudo" src="imagens/mute.png" alt="mudo" style="display: none;">
+      </div>
+      <!-- Barra arrastável de volume. min e max definem o intervalo de 0 a 1 -->
+      <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1">
+    </div>
+
+    <!-- CAIXA PRINCIPAL DA TELA INICIAL (MENU) -->
+    <div id="tela-inicial" class="bolha passando">
+        
+        <!-- Fundo decorativo cheio de bolhas animadas que ficam subindo -->
+        <div class="tela-inicial-bg">
+            <div class="deco-bolha b1"></div>
+            <div class="deco-bolha b2"></div>
+            <div class="deco-bolha b3"></div>
+            <div class="deco-bolha b4"></div>
+            <div class="deco-bolha b5"></div>
+        </div>
+        
+
+         
+        <!-- Conteúdo central da tela inicial: Textos e botão de "Começar" -->
+        <div class="tela-inicial-content">
+            <p class="paragrafo">🫧 bem vindo a</p>
+            <h1 class="titulo">Bubble<br><span>Score</span></h1>
+            <p class="descrição">OLHA MAS NÃO SE MOLHA!</p>         
+            
+            <!-- Botão que o jogador clica para iniciar a partida -->
+            <button id="btn-jogar" class="btn-jogar">Começar</button>
+        </div>
+    </div>
+
+    <!-- CAIXA PRINCIPAL DA TELA DO JOGO (onde as bolhas vão aparecer) -->
+    <div id="tela-de-jogo" class="tela">
+
+        <!-- Cabeçalho superior (HUD - Heads Up Display) agora com faixa de cor fixa -->
+        <header class="hud">
+            <!-- Canto Esquerdo: Agrupamos o Logo (com novo design) e o Botão de sair (para não sobrepor o volume no canto direito) -->
+            <div class="hud-left">
+                <h2 class="hud-logo">Bubble<br><span>Score</span></h2>
+                <button id="btn-menu" class="btn-menu">Sair do Jogo</button>
+            </div>
+            
+            <!-- Centralizado: O placar de bolhas estouradas agora tem uma Box bonitona -->
+            <div class="hud-center">
+                <div class="score-box">
+                    <span class="hud-label">Bolhas estouradas</span>
+                    <!-- Esse 0 será alterado pelo JavaScript conforme estouramos as bolhas -->
+                    <span id="score" class="hud-score">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- A "Arena" é uma div vazia onde o JavaScript vai injetar ("criar") as bolhas que sobem -->
+        <div id="game-arena" class="game-arena"></div>
+    
+    </div>
+    
+    <!-- Por fim, carregamos o arquivo JavaScript com todas as regras e lógicas do jogo -->
+    <script src="game.js"></script>
+     
+</body>
+</html>
